@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Ruchi 💜</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #04020a;
+            --purple: #c200ff;
+            --cyan: #00e5ff;
+            --rose: #ff3c8e;
+            --white: #f0e6ff;
+            --mono: 'VT323', monospace;
+            --serif: 'Playfair Display', serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--white);
+            font-family: var(--mono);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas#stars {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* TERMINAL PHASE */
+        #terminal-phase {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10;
+            transition: opacity 2s ease;
+        }
+
+        #terminal {
+            width: 88%; max-width: 780px;
+            height: 75vh;
+            font-size: 1.55rem;
+            line-height: 1.7;
+            overflow-y: auto;
+            text-shadow: 0 0 8px rgba(194,0,255,0.5);
+            scrollbar-width: none;
+        }
+        #terminal::-webkit-scrollbar { display: none; }
+
+        .t-line { margin-bottom: 10px; }
+        .prompt { color: var(--cyan); margin-right: 8px; }
+        .cursor {
+            display: inline-block; width: 10px; height: 1.1em;
+            background: var(--cyan);
+            animation: blink 1s step-end infinite;
+            vertical-align: middle;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* LETTER PHASE */
+        #letter-phase {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 40px 20px;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2.5s ease;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        #letter-phase::-webkit-scrollbar { display: none; }
+
+        .letter-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .letter-header h1 {
+            font-family: var(--serif);
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            font-style: italic;
+            color: var(--purple);
+            text-shadow: 0 0 30px rgba(194,0,255,0.6);
+            letter-spacing: 2px;
+        }
+        .letter-header .sub {
+            font-family: var(--mono);
+            font-size: 1.2rem;
+            color: var(--cyan);
+            letter-spacing: 4px;
+            margin-top: 6px;
+            opacity: 0.7;
+        }
+
+        .divider {
+            width: 200px; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), var(--cyan), transparent);
+            margin: 20px auto;
+        }
+
+        .letter-card {
+            background: rgba(194,0,255,0.04);
+            border: 1px solid rgba(194,0,255,0.2);
+            border-radius: 2px;
+            padding: 28px 34px;
+            max-width: 700px;
+            width: 100%;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .letter-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0;
+            width: 3px; height: 100%;
+            background: linear-gradient(180deg, var(--purple), var(--cyan));
+        }
+
+        .letter-text {
+            font-family: var(--mono);
+            font-size: 1.45rem;
+            line-height: 1.9;
+            color: var(--white);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 1.4s ease, transform 1.4s ease;
+            white-space: pre-line;
+        }
+        .letter-text.visible { opacity: 1; transform: translateY(0); }
+        .letter-text .hi { color: var(--cyan); }
+        .letter-text .ro { color: var(--rose); }
+
+        /* POEM */
+        .poem-card {
+            background: rgba(0,229,255,0.03);
+            border: 1px solid rgba(0,229,255,0.18);
+            padding: 28px 34px;
+            max-width: 700px; width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .poem-card::after {
+            content: '✦';
+            position: absolute; top: -12px; left: 50%;
+            transform: translateX(-50%);
+            color: var(--cyan);
+            background: var(--bg);
+            padding: 0 10px;
+            font-size: 1rem;
+        }
+        .poem-title {
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: 1.5rem;
+            color: var(--cyan);
+            margin-bottom: 18px;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+        .poem-title.visible { opacity: 1; }
+        .poem-line {
+            font-family: var(--mono);
+            font-size: 1.4rem;
+            line-height: 2.1;
+            opacity: 0;
+            transform: translateX(-15px);
+            transition: opacity 0.9s ease, transform 0.9s ease;
+            color: #e8d5ff;
+        }
+        .poem-line.visible { opacity: 1; transform: translateX(0); }
+        .poem-line.ro { color: var(--rose); font-style: italic; }
+
+        /* CONFESSION */
+        #confession {
+            max-width: 700px; width: 100%;
+            text-align: center;
+            padding: 40px 20px 20px;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+        #confession.visible { opacity: 1; }
+
+        .conf-emoji {
+            font-size: 3rem;
+            animation: pulse 2.5s ease-in-out infinite;
+            display: block;
+            margin-bottom: 20px;
+        }
+        @keyframes pulse {
+            0%,100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .big-q {
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: clamp(1.6rem, 4vw, 2.6rem);
+            color: var(--white);
+            text-shadow: 0 0 30px rgba(255,60,142,0.5);
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .big-q span { color: var(--rose); }
+
+        .btn-wrap { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            background: transparent;
+            border: 1px solid var(--rose);
+            color: var(--rose);
+            padding: 12px 28px;
+            font-family: var(--mono);
+            font-size: 1.4rem;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: var(--rose);
+            transition: left 0.4s ease;
+            z-index: -1;
+        }
+        .btn:hover::before { left: 0; }
+        .btn:hover { color: #fff; box-shadow: 0 0 25px var(--rose); }
+        .btn.yes { border-color: var(--purple); color: var(--purple); }
+        .btn.yes::before { background: var(--purple); }
+        .btn.yes:hover { box-shadow: 0 0 25px var(--purple); }
+
+        /* FINAL CARD */
+        #final-card {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(4,2,10,0.97);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+            padding: 30px;
+            opacity: 0;
+            transition: opacity 3s ease;
+        }
+        .final-heart {
+            font-size: 5rem;
+            animation: pulse 2s ease-in-out infinite;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px var(--rose));
+        }
+        .final-title {
+            font-family: var(--serif);
+            font-style: italic;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            color: var(--rose);
+            text-shadow: 0 0 30px rgba(255,60,142,0.5);
+            margin-bottom: 20px;
+        }
+        .final-msg {
+            font-family: var(--mono);
+            font-size: clamp(1.2rem, 3vw, 1.65rem);
+            color: var(--white);
+            max-width: 600px;
+            line-height: 1.9;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        .final-msg .c { color: var(--cyan); }
+        .final-msg .p { color: var(--purple); }
+        .replay-btn {
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 10px 24px;
+            font-family: var(--mono);
+            font-size: 1.2rem;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.4s;
+            margin-top: 10px;
+        }
+        .replay-btn:hover { background: var(--cyan); color: #000; box-shadow: 0 0 20px var(--cyan); }
+
+        /* CARD STAGE */
+        #card-stage {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .stage-card {
+            width: 100%;
+            animation: cardIn 0.8s ease forwards;
+        }
+        .stage-card.hidden { display: none; }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .card-label {
+            font-family: var(--mono);
+            font-size: 1rem;
+            color: var(--purple);
+            letter-spacing: 3px;
+            margin-bottom: 14px;
+            opacity: 0.6;
+        }
+        .next-card-btn {
+            display: block;
+            margin: 24px 0 0 auto;
+            background: transparent;
+            border: 1px solid var(--purple);
+            color: var(--purple);
+            padding: 10px 22px;
+            font-family: var(--mono);
+            font-size: 1.25rem;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.35s ease;
+        }
+        .next-card-btn:hover {
+            background: var(--purple);
+            color: #fff;
+            box-shadow: 0 0 20px var(--purple);
+        }
+        /* poem lines in card: start visible since card animates in */
+        #card-4 .poem-line {
+            opacity: 0;
+            transform: translateX(-15px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #card-4 .poem-line.visible { opacity:1; transform:translateX(0); }
+        #pt { opacity:0; transition: opacity 1s ease; }
+        #pt.visible { opacity:1; }
+
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            font-size: 1rem;
+            opacity: 0;
+            animation: floatUp 9s ease-in infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity:0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity:0; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<!-- PHASE 1 -->
+<div id="terminal-phase">
+    <div id="terminal"></div>
+</div>
+
+<!-- PHASE 2 -->
+<div id="letter-phase">
+    <div class="letter-header">
+        <h1>For Ruchi,</h1>
+        <div class="sub">// for ruchi, from your senior //</div>
+    </div>
+    <div class="divider"></div>
+
+    <!-- CARD STAGE: only one card visible at a time -->
+    <div id="card-stage">
+
+        <!-- CARD 1 -->
+        <div class="letter-card stage-card" id="card-1">
+            <div class="card-label">01 / 05</div>
+            <div class="letter-text visible">Hey <span class="hi">Junior</span>, 😏
+
+I'm not entirely sure how you walked into my life so casually — no dramatic entrance, no warning — just... there you were.
+
+Somehow managing to be both annoyingly impressive and endlessly cute at the same time.
+
+Tell me, was that on purpose? 🙃</div>
+            <button class="next-card-btn" onclick="nextCard(2)">Continue →</button>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="letter-card stage-card hidden" id="card-2">
+            <div class="card-label">02 / 05</div>
+            <div class="letter-text visible">You love to travel — and yes, I know your parents are basically a <span class="ro">security system with legs</span> 😅
+
+But Ruchi, you are the kind of girl who was genuinely built to see the world.
+
+From Mangalore to Hyderabad, we are <span class="hi">830 km apart</span>.
+
+Which is honestly illegal. Someone should file a complaint to the universe. 🌍</div>
+            <button class="next-card-btn" onclick="nextCard(3)">Continue →</button>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="letter-card stage-card hidden" id="card-3">
+            <div class="card-label">03 / 05</div>
+            <div class="letter-text visible">And that voice of yours —
+
+Oh, you have <span class="hi">absolutely no idea</span>, do you?
+
+I heard it once on that call. Just once.
+And then I had to spend the rest of the day pretending I was <span class="ro">completely fine</span>.
+
+Spoiler: I was not fine.
+
+Not even a little bit. 🔥</div>
+            <button class="next-card-btn" onclick="nextCard(4)">Continue →</button>
+        </div>
+
+        <!-- CARD 4 — POEM -->
+        <div class="poem-card stage-card hidden" id="card-4">
+            <div class="card-label" style="color:var(--cyan)">04 / 05</div>
+            <div class="poem-title" id="pt">— a poem for the princess —</div>
+            <div class="poem-line" id="pp1">She builds bridges, yes, but here's the truth —</div>
+            <div class="poem-line" style="transition-delay:0.3s" id="pp2">She broke mine down the very first call.</div>
+            <div class="poem-line" style="transition-delay:0.6s" id="pp3">A junior in rank, but a queen in proof,</div>
+            <div class="poem-line ro" style="transition-delay:0.9s" id="pp4">The kind of girl that makes seniors fall. 😌</div>
+            <div style="height:16px"></div>
+            <div class="poem-line" style="transition-delay:1.2s" id="pp5">Hyderabad raised her, but she belongs to skies,</div>
+            <div class="poem-line" style="transition-delay:1.5s" id="pp6">To mountains, to coastlines, to places yet unseen.</div>
+            <div class="poem-line" style="transition-delay:1.8s" id="pp7">And I'm just a boy from Mangalore who tries</div>
+            <div class="poem-line ro" style="transition-delay:2.1s" id="pp8">To be worthy of whatever she could mean. 💜</div>
+            <button class="next-card-btn" style="margin-top:28px" onclick="nextCard(5)">One last thing... →</button>
+        </div>
+
+        <!-- CARD 5 — CONFESSION -->
+        <div class="stage-card hidden" id="card-5" style="max-width:700px;width:100%;text-align:center;padding:40px 20px 20px;">
+            <span class="conf-emoji">💌</span>
+            <div class="big-q">
+                So, Ruchi... <span>November 29th</span> gave the world its best gift.
+            </div>
+            <div class="big-q" style="margin-top:14px;">
+                And I'd really like to spend every birthday after that <span>calling you mine</span>.
+            </div>
+            <div class="big-q" style="font-size:clamp(1.5rem,4vw,2.3rem); margin:28px 0 32px; color:var(--rose);">
+                Will you be my girlfriend? 🥺
+            </div>
+            <div class="btn-wrap">
+                <button class="btn yes" onclick="showFinal(true)">Yes, obviously 💜</button>
+                <button class="btn" onclick="showFinal(false)">Let me think... (wrong answer)</button>
+            </div>
+        </div>
+
+    </div><!-- /card-stage -->
+    <div style="height:60px;"></div>
+</div>
+
+<!-- PHASE 3 -->
+<div id="final-card">
+    <div class="final-heart">💜</div>
+    <div class="final-title" id="final-title">She said yes. Obviously.</div>
+    <div class="final-msg" id="final-msg">
+        From <span class="c">senior → junior</span> to <span class="p">us</span>.<br><br>
+        Distance is just a number, Ruchi.<br>
+        <span class="c">830 km</span> means nothing when I think about you every single day.<br><br>
+        You're my <span class="p">Hyderabad baddie</span>, my favorite voice, my most dangerous distraction. 😏<br><br>
+        Happy that you exist, November 29th, 2005. 🌸
+    </div>
+    <button class="replay-btn" onclick="location.reload()">Replay the magic ✨</button>
+</div>
+
+<script>
+    // STARS
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+    const stars = Array.from({length:150}, () => ({
+        x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+        r: Math.random()*1.6+0.2, o: Math.random()*Math.PI*2,
+        speed: 0.004+Math.random()*0.006
+    }));
+    function drawStars() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        stars.forEach(s => {
+            const a = (Math.sin(s.o)+1)/2*0.7+0.1;
+            ctx.fillStyle = `rgba(194,0,255,${a})`;
+            ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+            s.o += s.speed;
+        });
+        requestAnimationFrame(drawStars);
+    }
+    drawStars();
+
+    // PARTICLES
+    const emos = ['💜','✦','✧','♡','⋆','·'];
+    function spawnP() {
+        const el = document.createElement('div');
+        el.className = 'particle';
+        el.textContent = emos[Math.floor(Math.random()*emos.length)];
+        el.style.left = Math.random()*100+'vw';
+        el.style.bottom = '-20px';
+        el.style.animationDelay = Math.random()*3+'s';
+        el.style.animationDuration = (6+Math.random()*5)+'s';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 12000);
+    }
+    setInterval(spawnP, 1000);
+
+    // TERMINAL
+    const terminal = document.getElementById('terminal');
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    async function typeText(text, speed=58) {
+        const line = document.createElement('div');
+        line.className = 't-line';
+        line.innerHTML = `<span class="prompt">senior@ruchi_heart:~#</span><span class="msg"></span><span class="cursor"></span>`;
+        terminal.appendChild(line);
+        const msg = line.querySelector('.msg');
+        const cur = line.querySelector('.cursor');
+        for (let c of text) {
+            msg.textContent += c;
+            await sleep(speed + Math.random()*30);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+        cur.style.display = 'none';
+    }
+
+    async function runTerminal() {
+        await sleep(800);
+        await typeText("Accessing top-secret files...");
+        await sleep(500);
+        await typeText("Warning: Dangerously cute civil cute found.");
+        await sleep(600);
+        await typeText("Target: Ruchi. My baby. Built different.");
+        await sleep(400);
+        await typeText("Status: Junior. Rank: Princess. Threat level: MAXIMUM. 👑");
+        await sleep(700);
+        await typeText("Scanning voice data... ERROR: too soft, too dangerous.");
+        await sleep(500);
+        await typeText("Travel logs: BLOCKED (parental firewall active 😅)");
+        await sleep(600);
+        await typeText("Distance: 830 km. Distance in thoughts: 0 km.");
+        await sleep(700);
+        await typeText("Initiating classified protocol...");
+        await sleep(600);
+        await typeText("sudo heart --override --user=Ruchi --mode=confess");
+        await sleep(1800);
+        await typeText("Override successful. Deploying feelings... 💜");
+        await sleep(1600);
+
+        const tp = document.getElementById('terminal-phase');
+        tp.style.opacity = '0';
+        await sleep(2100);
+        tp.style.pointerEvents = 'none';
+        launchLetter();
+    }
+
+    async function launchLetter() {
+        const phase = document.getElementById('letter-phase');
+        phase.style.opacity = '1';
+        phase.style.pointerEvents = 'auto';
+        // card-1 is already visible in HTML, just let it animate in
+    }
+
+    function nextCard(num) {
+        // hide all cards
+        document.querySelectorAll('.stage-card').forEach(c => c.classList.add('hidden'));
+
+        const next = document.getElementById('card-'+num);
+        next.classList.remove('hidden');
+
+        // scroll to top of card stage smoothly
+        setTimeout(() => next.scrollIntoView({behavior:'smooth', block:'center'}), 100);
+
+        // if poem card, animate lines after card appears
+        if (num === 4) {
+            animatePoemCard();
+        }
+    }
+
+    async function animatePoemCard() {
+        await sleep(400);
+        document.getElementById('pt').classList.add('visible');
+        for (let i = 1; i <= 8; i++) {
+            await sleep(900);
+            document.getElementById('pp'+i).classList.add('visible');
+        }
+    }
+
+    function showFinal(yes) {
+        const card = document.getElementById('final-card');
+        if (!yes) {
+            document.getElementById('final-title').textContent = "That's not how this works 😏";
+            document.getElementById('final-msg').innerHTML = `Wrong button, Ruchi.<br><br>
+            The <span class="p">correct</span> answer is the purple one.<br>
+            I'll wait. <span class="c">Take your time.</span> (Not really, though.) 😌💜`;
+        }
+        card.style.display = 'flex';
+        setTimeout(() => { card.style.opacity = '1'; }, 100);
+    }
+
+    runTerminal();
+</script>
+</body>
+</html>
